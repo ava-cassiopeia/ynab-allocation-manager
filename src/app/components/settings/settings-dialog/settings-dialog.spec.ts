@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {SettingsDialog} from './settings-dialog';
@@ -10,7 +9,6 @@ describe('SettingsDialog', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [SettingsDialog],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SettingsDialog);

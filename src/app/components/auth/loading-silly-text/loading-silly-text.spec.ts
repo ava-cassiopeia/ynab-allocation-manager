@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {LoadingSillyText} from './loading-silly-text';
@@ -10,7 +9,6 @@ describe('LoadingSillyText', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LoadingSillyText],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LoadingSillyText);

@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {AllocationSelector} from './allocation-selector';
@@ -10,7 +9,6 @@ describe('AllocationSelector', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AllocationSelector],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AllocationSelector);

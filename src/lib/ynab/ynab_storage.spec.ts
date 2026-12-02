@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 
 import {YnabStorage} from './ynab_storage';
@@ -7,9 +6,7 @@ describe('YnabStorage', () => {
   let ynabStorage: YnabStorage;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection()],
-    });
+    TestBed.configureTestingModule({});
 
     ynabStorage = TestBed.inject(YnabStorage);
     sessionStorage.clear();

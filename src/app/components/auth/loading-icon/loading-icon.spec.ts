@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {LoadingIcon} from './loading-icon';
@@ -10,7 +9,6 @@ describe('LoadingIcon', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [LoadingIcon],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(LoadingIcon);

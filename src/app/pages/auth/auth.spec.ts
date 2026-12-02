@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {AuthPage} from './auth';
@@ -12,7 +11,6 @@ describe('AuthPage', () => {
     await TestBed.configureTestingModule({
       imports: [AuthPage],
       providers: [
-        provideZonelessChangeDetection(),
         {
           provide: ActivatedRoute,
           useValue: {

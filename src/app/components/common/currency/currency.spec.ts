@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 
 import {Currency} from './currency';
@@ -16,7 +15,7 @@ describe('Currency', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Currency],
-      providers: [provideZonelessChangeDetection(), fakeAuthStorageProvider],
+      providers: [fakeAuthStorageProvider],
     }).compileComponents();
   });
 

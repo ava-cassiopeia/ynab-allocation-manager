@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {AllocationCountButton} from './allocation-count-button';
@@ -10,7 +9,6 @@ describe('AllocationCountButton', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AllocationCountButton],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AllocationCountButton);

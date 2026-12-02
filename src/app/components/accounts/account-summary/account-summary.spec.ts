@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {Account, AccountType} from 'ynab';
 
@@ -11,7 +10,6 @@ describe('AccountSummary', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AccountSummary],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
     const account: Account = {
       id: 'fake_account',

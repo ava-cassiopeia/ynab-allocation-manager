@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {BudgetSelectorButton} from './budget-selector-button';
@@ -10,7 +9,6 @@ describe('BudgetSelectorButton', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BudgetSelectorButton],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BudgetSelectorButton);

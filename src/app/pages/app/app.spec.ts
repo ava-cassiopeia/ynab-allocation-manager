@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {AppPage} from './app';
@@ -10,7 +9,6 @@ describe('AppPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AppPage],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AppPage);
