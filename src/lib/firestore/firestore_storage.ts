@@ -1,4 +1,4 @@
-import {Injectable, signal, effect, inject} from '@angular/core';
+import {Injectable, computed, signal, effect, inject} from '@angular/core';
 import {User} from 'firebase/auth';
 import {
   Unsubscribe,
@@ -33,8 +33,6 @@ import {db} from '../firebase/app';
 
 @Injectable({providedIn: 'root'})
 export class FirestoreStorage {
-  readonly allocations = signal<Allocation[]>([]);
-  readonly accountMetadata = signal<Map<AccountId, AccountMetadata>>(new Map());
   readonly userMetadata = signal<UserMetadata | null>(null);
 
   private readonly rawAllocations = signal<Allocation[]>([]);
@@ -46,31 +44,61 @@ export class FirestoreStorage {
   private readonly authStorage = inject(AuthStorage);
   private readonly settingsStorage = inject(SettingsStorage);
 
-  private allocationsUnsubscribe: Unsubscribe | null = null;
-  private accountUnsubscribe: Unsubscribe | null = null;
-  private settingsUnsubscribe: Unsubscribe | null = null;
-  private metadataUnsubscribe: Unsubscribe | null = null;
+  // Allocations / account metadata sorted by whether they still match YNAB
+  // data. Everything counts as used until YNAB storage is ready.
+  private readonly filteredAllocations = computed<FilteredAllocations>(() =>
+    this.filterUnusedAllocations(this.rawAllocations()),
+  );
+  private readonly filteredAccountMetadata = computed<FilteredAccountMetadata>(
+    () =>
+      this.filterUnusedAccountMetadata([...this.rawAccountMetadata().values()]),
+  );
+
+  readonly allocations = computed<Allocation[]>(
+    () => this.filteredAllocations().used,
+  );
+  readonly accountMetadata = computed<Map<AccountId, AccountMetadata>>(
+    () =>
+      new Map(this.filteredAccountMetadata().used.map(m => [m.accountId, m])),
+  );
 
   constructor() {
-    // Subscribe to updates for the user's data once we have a user.
-    effect(async () => {
+    // Keep user settings in sync while a user is logged in.
+    effect(onCleanup => {
+      const user = this.authStorage.currentUser();
+      if (user === null) return;
+
+      onCleanup(this.listenForSettingsUpdates(user));
+    });
+
+    // Keep allocations and account metadata in sync for the selected budget.
+    effect(onCleanup => {
       const user = this.authStorage.currentUser();
       const budget = this.ynabStorage.selectedBudget();
 
-      if (user === null) return;
-      this.listenForSettingsUpdates(user);
+      if (user === null || budget === null) {
+        this.rawAllocations.set([]);
+        this.rawAccountMetadata.set(new Map());
+        return;
+      }
 
-      if (budget === null) return;
-      this.listenForAllocationsUpdates(user, budget);
-      this.listenForAccountUpdates(user, budget);
+      const unsubAllocations = this.listenForAllocationsUpdates(user, budget);
+      const unsubAccounts = this.listenForAccountUpdates(user, budget);
+      onCleanup(() => {
+        unsubAllocations();
+        unsubAccounts();
+      });
     });
 
-    // Subscribe to updates for the user's metadata once we have a user.
-    effect(() => {
-      const currentUser = this.authStorage.currentUser();
-      if (currentUser === null) return;
+    // Keep user metadata in sync while a user is logged in.
+    effect(onCleanup => {
+      const user = this.authStorage.currentUser();
+      if (user === null) {
+        this.userMetadata.set(null);
+        return;
+      }
 
-      this.listenForMetadataUpdates(currentUser);
+      onCleanup(this.listenForMetadataUpdates(user));
     });
 
     // Update the API token needed to reach YNAB, once it is available through
@@ -84,44 +112,20 @@ export class FirestoreStorage {
       }
     });
 
-    // Reactively filter allocations and cull unused ones when YNAB storage is ready.
+    // Cull allocations that no longer match YNAB data.
     effect(() => {
-      const status = this.ynabStorage.status();
-      const rawAllocs = this.rawAllocations();
-
-      if (status !== YnabStorageStatus.READY) {
-        this.allocations.set(rawAllocs);
-        return;
-      }
-
-      const {unused, used} = this.filterUnusedAllocations(rawAllocs);
+      const {unused} = this.filteredAllocations();
       if (unused.length > 0) {
         void this.cullUnusedAllocations(unused);
       }
-
-      this.allocations.set(used);
     });
 
-    // Reactively filter accounts metadata and cull unused ones when YNAB storage is ready.
+    // Cull account metadata that no longer matches YNAB data.
     effect(() => {
-      const status = this.ynabStorage.status();
-      const rawMetadata = this.rawAccountMetadata();
-
-      if (status !== YnabStorageStatus.READY) {
-        this.accountMetadata.set(rawMetadata);
-        return;
-      }
-
-      const {used, unused} = this.filterUnusedAccountMetadata([
-        ...rawMetadata.values(),
-      ]);
+      const {unused} = this.filteredAccountMetadata();
       if (unused.length > 0) {
         void this.cullUnusedAccountMetadata(unused);
       }
-
-      const output = new Map<AccountId, AccountMetadata>();
-      used.forEach(u => output.set(u.accountId, u));
-      this.accountMetadata.set(output);
     });
   }
 
@@ -249,11 +253,10 @@ export class FirestoreStorage {
     return user;
   }
 
-  private listenForAllocationsUpdates(forUser: User, forBudget: BudgetSummary) {
-    if (this.allocationsUnsubscribe !== null) {
-      this.allocationsUnsubscribe();
-    }
-
+  private listenForAllocationsUpdates(
+    forUser: User,
+    forBudget: BudgetSummary,
+  ): Unsubscribe {
     // Update local copy of allocations whenever the user's allocations change
     // in the database.
     const allocationsQuery = query(
@@ -261,19 +264,16 @@ export class FirestoreStorage {
       where('userId', '==', forUser.uid),
       where('budgetId', '==', forBudget.id),
     );
-    this.allocationsUnsubscribe = onSnapshot(
-      allocationsQuery,
-      querySnapshot => {
-        const allocations: Allocation[] = [];
-        querySnapshot.forEach(doc => {
-          allocations.push(
-            Allocation.fromSchema(doc.id, doc.data() as LegacyAllocationSchema),
-          );
-        });
+    return onSnapshot(allocationsQuery, querySnapshot => {
+      const allocations: Allocation[] = [];
+      querySnapshot.forEach(doc => {
+        allocations.push(
+          Allocation.fromSchema(doc.id, doc.data() as LegacyAllocationSchema),
+        );
+      });
 
-        this.rawAllocations.set(allocations);
-      },
-    );
+      this.rawAllocations.set(allocations);
+    });
   }
 
   private async cullUnusedAllocations(unused: Allocation[]): Promise<void> {
@@ -375,11 +375,10 @@ export class FirestoreStorage {
     return {used, unused};
   }
 
-  private listenForAccountUpdates(forUser: User, forBudget: BudgetSummary) {
-    if (this.accountUnsubscribe !== null) {
-      this.accountUnsubscribe();
-    }
-
+  private listenForAccountUpdates(
+    forUser: User,
+    forBudget: BudgetSummary,
+  ): Unsubscribe {
     // Update local copy of accounts' metadata whenever the user's metadata
     // change in the database.
     const accountsQuery = query(
@@ -387,7 +386,7 @@ export class FirestoreStorage {
       where('userId', '==', forUser.uid),
       where('budgetId', '==', forBudget.id),
     );
-    this.accountUnsubscribe = onSnapshot(accountsQuery, querySnapshot => {
+    return onSnapshot(accountsQuery, querySnapshot => {
       const accounts = new Map<AccountId, AccountMetadata>();
       querySnapshot.forEach(doc => {
         const account = AccountMetadata.fromSchema(
@@ -401,38 +400,24 @@ export class FirestoreStorage {
     });
   }
 
-  private listenForSettingsUpdates(forUser: User) {
-    if (this.settingsUnsubscribe !== null) {
-      this.settingsUnsubscribe();
-    }
-
+  private listenForSettingsUpdates(forUser: User): Unsubscribe {
     // Keep user settings in sync.
-    this.settingsUnsubscribe = onSnapshot(
-      doc(db, 'settings', forUser.uid),
-      docSnapshot => {
-        const data = docSnapshot.data();
-        if (!data) return;
+    return onSnapshot(doc(db, 'settings', forUser.uid), docSnapshot => {
+      const data = docSnapshot.data();
+      if (!data) return;
 
-        this.settingsStorage.reload();
-      },
-    );
+      this.settingsStorage.reload();
+    });
   }
 
-  private listenForMetadataUpdates(forUser: User) {
-    if (this.metadataUnsubscribe !== null) {
-      this.metadataUnsubscribe();
-    }
-
+  private listenForMetadataUpdates(forUser: User): Unsubscribe {
     // Keep user metadata in sync.
-    this.metadataUnsubscribe = onSnapshot(
-      doc(db, 'users', forUser.uid),
-      docSnapshot => {
-        const data = docSnapshot.data();
-        if (!data) return;
+    return onSnapshot(doc(db, 'users', forUser.uid), docSnapshot => {
+      const data = docSnapshot.data();
+      if (!data) return;
 
-        this.userMetadata.set(data as UserMetadata);
-      },
-    );
+      this.userMetadata.set(data as UserMetadata);
+    });
   }
 }
 
