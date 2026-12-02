@@ -70,16 +70,20 @@ export class AppPage {
   });
 
   constructor(private readonly el: ElementRef) {
-    effect(() => {
+    // Show loading while YNAB data loads; clear it after a short delay. A
+    // pending clear is cancelled if the status changes again.
+    effect(onCleanup => {
       const status = this.ynabStorage.status();
       if (
         status === YnabStorageStatus.LOADING_BUDGET_DETAILS ||
         status === YnabStorageStatus.LOADING_BUDGET_LIST
       ) {
-        void this.setLoading();
-      } else {
-        void this.clearLoading();
+        this.loading.set(true);
+        return;
       }
+
+      const timeout = setTimeout(() => this.loading.set(false), 300);
+      onCleanup(() => clearTimeout(timeout));
     });
   }
 
@@ -92,11 +96,6 @@ export class AppPage {
 
   private async setLoading() {
     this.loading.set(true);
-  }
-
-  private async clearLoading() {
-    await this.sleep(300);
-    this.loading.set(false);
   }
 
   private sleep(ms: number): Promise<void> {
