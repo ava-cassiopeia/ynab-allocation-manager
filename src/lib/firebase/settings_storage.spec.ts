@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {deleteDoc, doc, getDoc, setDoc} from 'firebase/firestore';
 import {BudgetSummary} from 'ynab';
@@ -15,11 +14,7 @@ import {
 describe('SettingsStorage', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        SettingsStorage,
-        provideZonelessChangeDetection(),
-        fakeAuthStorageProvider,
-      ],
+      providers: [SettingsStorage, fakeAuthStorageProvider],
     });
   });
 

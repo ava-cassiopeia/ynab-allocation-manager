@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import {provideZonelessChangeDetection, signal} from '@angular/core';
+import {signal} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {FirestoreStorage} from './firestore_storage';
 import {YnabStorage, YnabStorageStatus} from '../ynab/ynab_storage';
@@ -44,7 +44,6 @@ describe('FirestoreStorage Integration with Emulator', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideZonelessChangeDetection(),
         {provide: AuthStorage, useValue: authStorageMock},
         {provide: SettingsStorage, useValue: settingsStorageMock},
         {provide: YnabStorage, useValue: ynabStorageMock},

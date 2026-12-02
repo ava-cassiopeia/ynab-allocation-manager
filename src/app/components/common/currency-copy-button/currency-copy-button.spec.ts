@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {Clipboard} from '@angular/cdk/clipboard';
 
@@ -13,7 +12,6 @@ describe('CurrencyCopyButton', () => {
     await TestBed.configureTestingModule({
       imports: [CurrencyCopyButton],
       providers: [
-        provideZonelessChangeDetection(),
         {
           provide: Clipboard,
           useValue: {copy: jasmine.createSpy('copy')},

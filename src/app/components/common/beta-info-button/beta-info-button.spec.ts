@@ -1,7 +1,6 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {BetaInfoButton} from './beta-info-button';
-import {provideZonelessChangeDetection} from '@angular/core';
 
 describe('BetaInfoButton', () => {
   let component: BetaInfoButton;
@@ -10,7 +9,6 @@ describe('BetaInfoButton', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [BetaInfoButton],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(BetaInfoButton);

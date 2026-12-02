@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 
 import {MonthsInfoButton} from './months-info-button';
@@ -10,7 +9,6 @@ describe('MonthsInfoButton', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MonthsInfoButton],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MonthsInfoButton);

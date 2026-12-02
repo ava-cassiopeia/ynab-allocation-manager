@@ -1,4 +1,3 @@
-import {provideZonelessChangeDetection} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By} from '@angular/platform-browser';
 
@@ -13,7 +12,6 @@ describe('InterestWarningButton', () => {
   async function createComponent(account: AccountAllocation) {
     await TestBed.configureTestingModule({
       imports: [InterestWarningButton],
-      providers: [provideZonelessChangeDetection()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(InterestWarningButton);
