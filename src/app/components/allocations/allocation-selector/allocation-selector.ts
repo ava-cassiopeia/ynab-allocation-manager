@@ -4,8 +4,7 @@ import {
   input,
   computed,
   ViewChild,
-  signal,
-  effect,
+  linkedSignal,
 } from '@angular/core';
 import {MatIcon} from '@angular/material/icon';
 import {Account, Category} from 'ynab';
@@ -111,32 +110,22 @@ export class AllocationSelector {
     }));
   });
 
-  protected readonly splitMode = signal<boolean>(false);
+  /** Follows the current allocation, but can be toggled locally. */
+  protected readonly splitMode = linkedSignal<boolean>(
+    () => this.allocation() instanceof AbsoluteSplitAllocation,
+  );
   protected readonly splitState = {
-    defaultAccount: signal<Account | null>(null),
+    /** Follows the current split allocation, but can be changed locally. */
+    defaultAccount: linkedSignal<Account | null>(() => {
+      const allocation = this.allocation();
+      if (!(allocation instanceof AbsoluteSplitAllocation)) return null;
+
+      return this.ynabStorage.findAccount(allocation.defaultAccountId);
+    }),
   };
   protected readonly ynabStorage = inject(YnabStorage);
 
   private readonly firestoreStorage = inject(FirestoreStorage);
-
-  constructor() {
-    // Update the splitMode based on the current allocation.
-    effect(() => {
-      const allocation = this.allocation();
-
-      if (allocation instanceof AbsoluteSplitAllocation) {
-        this.splitMode.set(true);
-        const defaultAccount = this.ynabStorage.findAccount(
-          allocation.defaultAccountId,
-        );
-        if (defaultAccount) {
-          this.splitState.defaultAccount.set(defaultAccount);
-        }
-      } else if (allocation instanceof SingleAllocation) {
-        this.splitMode.set(false);
-      }
-    });
-  }
 
   protected async selectAccount(account: Account | null) {
     if (account === null) {

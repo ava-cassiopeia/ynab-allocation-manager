@@ -1,4 +1,4 @@
-import {Component, signal, inject, input, effect} from '@angular/core';
+import {Component, inject, input, linkedSignal} from '@angular/core';
 import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {MatIcon} from '@angular/material/icon';
 import {Account} from 'ynab';
@@ -19,22 +19,12 @@ import {
 export class SplitSelector {
   readonly allocation = input<Allocation | null>();
 
-  protected readonly splits = signal<ConfiguredSplit[]>([
-    // Start the user off with two blank splits
-    this.mkSplit(),
-    this.mkSplit(),
-  ]);
+  /** Follows the current allocation, but can be edited locally. */
+  protected readonly splits = linkedSignal<ConfiguredSplit[]>(() =>
+    this.importFromAllocation(this.allocation() ?? null),
+  );
 
   protected readonly ynabStorage = inject(YnabStorage);
-
-  constructor() {
-    effect(() => {
-      const allocation = this.allocation();
-      if (!allocation) return;
-
-      this.importFromAllocation(allocation);
-    });
-  }
 
   getSplits(): FinalSplit[] {
     const output: FinalSplit[] = [];
@@ -76,9 +66,13 @@ export class SplitSelector {
     };
   }
 
-  private importFromAllocation(allocation: Allocation | null) {
-    if (!allocation) return;
-    if (!(allocation instanceof AbsoluteSplitAllocation)) return;
+  private importFromAllocation(
+    allocation: Allocation | null,
+  ): ConfiguredSplit[] {
+    if (!(allocation instanceof AbsoluteSplitAllocation)) {
+      // Start the user off with two blank splits
+      return [this.mkSplit(), this.mkSplit()];
+    }
 
     const newSplits: ConfiguredSplit[] = [];
     for (const split of allocation.splits) {
@@ -91,7 +85,7 @@ export class SplitSelector {
       });
     }
 
-    this.splits.set(newSplits);
+    return newSplits;
   }
 }
 
