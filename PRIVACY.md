@@ -175,8 +175,8 @@ when you are accessing the Site from a country in the European Economic Area
 -   The right to receive your personal information in a usable electronic format and transmit it to a third party (also known as the right of data portability); and
 -   The right to lodge a complaint with your local data protection authority.
 
-If you would like to exercise any of these rights, you may do so submitting a
-request to us by sending an email to admin@ynab.rocks, and including “GDPR
+If you would like to exercise any of these rights, you may do so by submitting
+a request to us by sending an email to admin@ynab.rocks, and including “GDPR
 Privacy Request” in the message box. Please understand, however, the rights
 enumerated above are not absolute in all cases.
 
@@ -196,7 +196,7 @@ information from our systems.
 
 ## Contact Us
 If you have questions about the privacy aspects of our Services or would like to
-make a complaint, please contact us using by sending an email to admin@ynab.rocks
+make a complaint, please contact us by sending an email to admin@ynab.rocks
 
 ## Changes to this Policy
 
