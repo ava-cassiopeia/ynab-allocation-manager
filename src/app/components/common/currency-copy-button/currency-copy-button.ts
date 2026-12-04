@@ -28,7 +28,7 @@ export class CurrencyCopyButton {
     this.clipboard.copy(currencyValue);
     this.copied.set(true);
 
-    // Make the copied state dissapear after a couple seconds
+    // Make the copied state disappear after a couple seconds
     if (this.timeoutId !== null) {
       clearTimeout(this.timeoutId);
       this.timeoutId = null;

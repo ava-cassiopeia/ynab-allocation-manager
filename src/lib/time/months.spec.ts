@@ -87,19 +87,19 @@ describe('latestMonth()', () => {
 });
 
 describe('monthDistance', () => {
-  it('returns a good distance for forward in the same year', () => {
+  it('returns a good distance going forward in the same year', () => {
     expect(monthDistance(m(2025, 2), m(2025, 4))).toEqual(2);
   });
 
-  it('returns a good distance for forward between years', () => {
+  it('returns a good distance going forward between years', () => {
     expect(monthDistance(m(2025, 7), m(2026, 2))).toEqual(7);
   });
 
-  it('returns a good distance for backwards in the same year', () => {
+  it('returns a good distance going backwards in the same year', () => {
     expect(monthDistance(m(2025, 7), m(2025, 2))).toEqual(-5);
   });
 
-  it('returns a good distance for backwards between years', () => {
+  it('returns a good distance going backwards between years', () => {
     expect(monthDistance(m(2026, 7), m(2025, 10))).toEqual(-9);
   });
 });

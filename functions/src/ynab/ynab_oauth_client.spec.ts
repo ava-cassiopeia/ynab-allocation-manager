@@ -175,7 +175,7 @@ describe("YnabOauthClient", () => {
             expires_in: 7200,
             refresh_token: "super_fake_refresh_token",
           });
-      // Mock verifyIdToken(). Though this is an important part of the
+      // Mock verifyIdToken(). Though this is an important part of
       // the underlying method, the Firebase admin SDK doesn't give us any good
       // tools to generate a valid JWT that we can pass through, so we skip
       // that step for now.

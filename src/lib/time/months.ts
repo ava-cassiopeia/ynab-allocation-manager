@@ -45,7 +45,7 @@ export function parseMonth(monthStr: string): Date {
   const parts = monthStr.split('-');
   if (parts.length !== 3) {
     throw new Error(
-      `Can't parse month: ${monthStr} is not a  correctly formatted month.`,
+      `Can't parse month: ${monthStr} is not a correctly formatted month.`,
     );
   }
   const year = parseInt(parts[0], 10);

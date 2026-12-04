@@ -68,7 +68,7 @@ export class AuthStorage {
     // it explicitly anyway. If the user doesn't have metadata, we have no YNAB
     // account on file for them. We always create the user account *after*
     // successfully auth'ing with YNAB, so a user account with no YNAB data is
-    // just sortof useless.
+    // just sort of useless.
     if (!snapshot.exists) {
       return;
     }
