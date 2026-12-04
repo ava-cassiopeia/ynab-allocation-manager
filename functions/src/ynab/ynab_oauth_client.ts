@@ -23,7 +23,7 @@ export class YnabOauthClient {
    * Given a JWT that identifies a user, attempts to refresh that user's
    * YNAB auth token, if we have an existing refresh token on file for them.
    *
-   * @returns Returns true if the token was successfully refresh, or false
+   * @returns Returns true if the token was successfully refreshed, or false
    *   otherwise.
    */
   async refreshAuthToken(idToken: string): Promise<boolean> {
@@ -78,11 +78,11 @@ export class YnabOauthClient {
     const api = new API(tokenResponse.access_token);
     const ynabUser = (await api.user.getUser()).data.user;
 
-    // Check if we already have a user for for the YNAB user.
+    // Check if we already have a user for the YNAB user.
     const snapshot = await this.db.collection("users").where("ynabUserId", "==", ynabUser.id).get();
 
     if (snapshot.docs.length > 1) {
-      throw new Error(`Error fetching user for YNAB user: multiple (${snapshot.docs.length}) user matches occured for ${ynabUser.id}.`);
+      throw new Error(`Error fetching user for YNAB user: multiple (${snapshot.docs.length}) user matches occurred for ${ynabUser.id}.`);
     }
 
     const hasUser = snapshot.docs.length === 1;
