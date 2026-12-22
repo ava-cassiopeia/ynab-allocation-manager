@@ -9,7 +9,7 @@ import {
 import {doc, getDoc} from 'firebase/firestore';
 
 import {auth, db} from './app';
-import {TokenSnapshot} from '../models/user_metadata';
+import {TokenSnapshot, hasTimeRemaining} from '../models/user_metadata';
 import {httpsCallable} from 'firebase/functions';
 import {functions} from './functions';
 
@@ -78,11 +78,10 @@ export class AuthStorage {
     }
 
     const lastToken = data['lastToken'] as TokenSnapshot;
-    const now = new Date();
 
     // If we have at least 30 minutes left on the current stored token, then
     // we're good to go (for now).
-    if (now.getTime() > lastToken.expires_at + HALF_HOUR) {
+    if (hasTimeRemaining(lastToken, HALF_HOUR)) {
       this.currentUser.set(user);
       return;
     }

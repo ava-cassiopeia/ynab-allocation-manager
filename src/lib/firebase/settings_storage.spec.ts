@@ -24,7 +24,7 @@ describe('SettingsStorage', () => {
     const uid = authStorage.currentUser()?.uid ?? null;
     if (!uid) return;
 
-    await deleteDoc(doc(db, 'users', uid));
+    await deleteDoc(doc(db, 'settings', uid));
   });
 
   it('should be created', () => {
