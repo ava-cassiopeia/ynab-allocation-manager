@@ -14,6 +14,7 @@ describe("YnabOauthClient", () => {
     const db = getFirestore();
 
     nock.cleanAll();
+    sinon.restore();
     // Clean up any generated user metadata
     const userDocs = await db.collection("users").get();
     for (const doc of userDocs.docs) {
@@ -158,7 +159,7 @@ describe("YnabOauthClient", () => {
       const db = getFirestore();
       const auth = getAuth();
       const user = await auth.createUser({});
-      db.collection("users").doc(user.uid).create({
+      await db.collection("users").doc(user.uid).create({
         lastToken: {
           access_token: "fake_access_token",
           token_type: "bearer",
@@ -182,9 +183,42 @@ describe("YnabOauthClient", () => {
       sinon.stub(auth, "verifyIdToken").resolves({uid: user.uid} as DecodedIdToken);
 
       const token = await auth.createCustomToken(user.uid);
+      const before = Date.now();
       const successful = await ynabClient.refreshAuthToken(token);
 
-      assert(successful);
+      assert(successful).toEqual(true);
+      const {lastToken} = (await db.collection("users").doc(user.uid).get()).data()!;
+      assert(lastToken.access_token).toEqual("super_fake_access_token");
+      assert(lastToken.refresh_token).toEqual("super_fake_refresh_token");
+      assert(lastToken.expires_at).toBeGreaterThanOrEqual(before + 7200 * 1000);
+    });
+
+    it("keeps the stored token when YNAB rejects the refresh", async () => {
+      const ynabClient = new YnabOauthClient({
+        clientId: 'fake_client_id',
+        clientSecret: 'fake_client_secret',
+        redirectUri: 'http://fakehost',
+      });
+      const db = getFirestore();
+      const auth = getAuth();
+      const user = await auth.createUser({});
+      const storedToken = {
+        access_token: "fake_access_token",
+        token_type: "bearer",
+        expires_at: 1234,
+        refresh_token: "fake_refresh_token",
+      };
+      await db.collection("users").doc(user.uid).create({lastToken: storedToken});
+      nock("https://app.ynab.com")
+          .post(/\/oauth\/token\?.*/)
+          .reply(400, {error: "invalid_grant"});
+      sinon.stub(auth, "verifyIdToken").resolves({uid: user.uid} as DecodedIdToken);
+
+      const successful = await ynabClient.refreshAuthToken("fake_id_token");
+
+      assert(successful).toEqual(false);
+      const snapshot = await db.collection("users").doc(user.uid).get();
+      assert(snapshot.data()!.lastToken).toEqual(storedToken);
     });
   });
 });

@@ -50,10 +50,16 @@ export class YnabOauthClient {
     const res = await fetch(`https://app.ynab.com/oauth/token?${paramsBuilder.toString()}`, {
       method: "POST",
     });
+    // Leave the stored token alone on failure: this may just be a temporary
+    // YNAB problem, and the refresh token we have on file could still be good.
+    if (!res.ok) {
+      logger.warn(`Could not refresh user ${decoded.uid} auth token, YNAB responded with status ${res.status}.`);
+      return false;
+    }
     const newToken = await res.json() as TokenResponse;
 
     await this.db.collection("users").doc(snapshot.id).update({
-      lastToken: newToken,
+      lastToken: tokenResponseToSchema(newToken),
     });
     return true;
   }
