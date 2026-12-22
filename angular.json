@@ -82,6 +82,12 @@
           "options": {
             "tsConfig": "tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
+            "fileReplacements": [
+              {
+                "replace": "src/app/env/index.ts",
+                "with": "src/app/env/index.development.ts"
+              }
+            ],
             "assets": [
               {
                 "glob": "**/*",
